@@ -213,10 +213,10 @@ hwmon_read_temperature (HwmonSensor  sensor,
         driver_name = "nvme";
         break;
       case HWMON_SENSOR_MEMORY:
-        driver_name = "spd5118"; /* common DDR5 SPD hub temp; fallback scan below */
+        driver_name = "spd5118"; /* common DDR5 SPD hub temp */
         break;
       case HWMON_SENSOR_NETWORK:
-        driver_name = NULL; /* matched by name pattern below */
+        driver_name = "mt7925_phy0";
         break;
       default:
         return FALSE;
@@ -240,15 +240,9 @@ hwmon_read_temperature (HwmonSensor  sensor,
       name_path = g_build_filename (hwmon_path, "name", NULL);
       detected = read_trimmed_file (name_path);
       matched = FALSE;
-      if (detected)
-        {
-          if (sensor == HWMON_SENSOR_NETWORK)
-            matched = g_str_has_prefix (detected, "mt792") || g_str_has_suffix (detected, "_phy0") || g_str_has_prefix (detected, "iwlwifi");
-          else if (sensor == HWMON_SENSOR_MEMORY)
-            matched = g_str_has_prefix (detected, "spd") || g_str_has_prefix (detected, "ddr");
-          else
-            matched = (g_ascii_strcasecmp (detected, driver_name) == 0);
-        }
+      /* Resolve the hwmon chip dynamically by name; never assume an index. */
+      matched = detected &&
+                g_ascii_strcasecmp (detected, driver_name) == 0;
       g_free (detected);
       g_free (name_path);
 
@@ -264,4 +258,12 @@ hwmon_read_temperature (HwmonSensor  sensor,
 
   g_dir_close (dir);
   return FALSE;
+}
+
+gboolean
+hwmon_sensor_available (HwmonSensor sensor)
+{
+  gdouble celsius;
+
+  return hwmon_read_temperature (sensor, &celsius);
 }

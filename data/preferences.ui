@@ -79,29 +79,7 @@
             </child>
           </object>
         </child>
-        <child>
-          <object class="AdwPreferencesGroup">
-            <property name="title" translatable="yes">Temperature</property>
-            <child>
-              <object class="AdwSwitchRow" id="show_temp_cpu_switch">
-                <property name="use-underline">True</property>
-                <property name="title" translatable="yes">Show CPU Temperature</property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwSwitchRow" id="show_temp_gpu_switch">
-                <property name="use-underline">True</property>
-                <property name="title" translatable="yes">Show GPU Temperature</property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwSwitchRow" id="show_temp_disk_switch">
-                <property name="use-underline">True</property>
-                <property name="title" translatable="yes">Show Disk Temperature</property>
-              </object>
-            </child>
-          </object>
-        </child>
+        
         <child>
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Memory and Swap</property>
@@ -132,6 +110,41 @@
               <object class="AdwSwitchRow" id="bits_total_switch">
                 <property name="use-underline">True</property>
                 <property name="title" translatable="yes">Show Network _Totals in Bits</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Temperature</property>
+            <child>
+              <object class="AdwSwitchRow" id="show_temp_cpu_switch">
+                <property name="use-underline">True</property>
+                <property name="title" translatable="yes">Show CPU Temperature</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="show_temp_gpu_switch">
+                <property name="use-underline">True</property>
+                <property name="title" translatable="yes">Show GPU Temperature</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="show_temp_disk_switch">
+                <property name="use-underline">True</property>
+                <property name="title" translatable="yes">Show Disk Temperature</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="show_temp_ram_switch">
+                <property name="use-underline">True</property>
+                <property name="title" translatable="yes">Show RAM Temperature</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="show_temp_net_switch">
+                <property name="use-underline">True</property>
+                <property name="title" translatable="yes">Show Wi-Fi Temperature</property>
               </object>
             </child>
           </object>

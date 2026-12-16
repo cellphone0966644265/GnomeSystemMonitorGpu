@@ -251,6 +251,14 @@
       <default>'#f6d32d'</default>
       <summary>Default graph disk temperature color</summary>
     </key>
+    <key name="temp-ram-color" type="s">
+      <default>'#33d17a'</default>
+      <summary>Default graph RAM temperature color</summary>
+    </key>
+    <key name="temp-net-color" type="s">
+      <default>'#9141ac'</default>
+      <summary>Default graph Wi-Fi temperature color</summary>
+    </key>
 
     <key name="show-gpu-vram" type="b">
       <default>true
@@ -284,6 +292,14 @@
     <key name="show-temp-disk" type="b">
       <default>true</default>
       <summary>Show the disk temperature line on the Temperature graph</summary>
+    </key>
+    <key name="show-temp-ram" type="b">
+      <default>true</default>
+      <summary>Show the RAM temperature line on the Temperature graph</summary>
+    </key>
+    <key name="show-temp-net" type="b">
+      <default>true</default>
+      <summary>Show the Wi-Fi temperature line on the Temperature graph</summary>
     </key>
 
     <key name="network-in-bits" type="b">

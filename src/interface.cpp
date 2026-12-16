@@ -256,6 +256,18 @@ cb_temp_disk_color_changed (GsmColorButton *cp, gpointer data)
   GsmApplication *app = (GsmApplication *) data;
   change_settings_color (*app->settings.operator-> (), GSM_SETTING_TEMP_DISK_COLOR, cp);
 }
+static void
+cb_temp_ram_color_changed (GsmColorButton *cp, gpointer data)
+{
+  GsmApplication *app = (GsmApplication *) data;
+  change_settings_color (*app->settings.operator-> (), GSM_SETTING_TEMP_RAM_COLOR, cp);
+}
+static void
+cb_temp_net_color_changed (GsmColorButton *cp, gpointer data)
+{
+  GsmApplication *app = (GsmApplication *) data;
+  change_settings_color (*app->settings.operator-> (), GSM_SETTING_TEMP_NET_COLOR, cp);
+}
 
 static void
 create_sys_view (GsmApplication *app,
@@ -491,6 +503,26 @@ create_sys_view (GsmApplication *app,
     gtk_box_prepend (temp_graph_box, GTK_WIDGET (load_graph_get_widget (temp_graph)));
     GtkGrid *ttable = GTK_GRID (gtk_builder_get_object (builder, "temp_table"));
 
+    /* Hide the whole temperature section when no supported hwmon
+       sensor provides a reading. */
+    if (!hwmon_sensor_available (HWMON_SENSOR_CPU) &&
+        !hwmon_sensor_available (HWMON_SENSOR_GPU) &&
+        !hwmon_sensor_available (HWMON_SENSOR_DISK) &&
+        !hwmon_sensor_available (HWMON_SENSOR_MEMORY) &&
+        !hwmon_sensor_available (HWMON_SENSOR_NETWORK))
+      gtk_widget_set_visible (GTK_WIDGET (temp_expander), FALSE);
+
+    auto hide_when_missing = [&](GsmColorButton *picker,
+                                 GtkLabel        *legend,
+                                 GtkLabel        *value,
+                                 HwmonSensor      sensor) {
+      if (hwmon_sensor_available (sensor))
+        return;
+      gtk_widget_set_visible (GTK_WIDGET (picker), FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (legend), FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (value), FALSE);
+    };
+
     GsmColorButton *cpu_picker = load_graph_get_temp_cpu_color_picker (temp_graph);
     gtk_widget_set_size_request (GTK_WIDGET (cpu_picker), 32, 32);
     g_signal_connect (G_OBJECT (cpu_picker), "color-set", G_CALLBACK (cb_temp_cpu_color_changed), app);
@@ -501,6 +533,7 @@ create_sys_view (GsmApplication *app,
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (cpu_picker), GTK_WIDGET (label), GTK_POS_LEFT, 1, 2);
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_cpu), GTK_WIDGET (label), GTK_POS_BOTTOM, 1, 1);
     gtk_widget_set_hexpand (GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_cpu), TRUE);
+    hide_when_missing (cpu_picker, label, load_graph_get_labels (temp_graph)->temp_cpu, HWMON_SENSOR_CPU);
 
     GsmColorButton *gpu_picker = load_graph_get_temp_gpu_color_picker (temp_graph);
     gtk_widget_set_size_request (GTK_WIDGET (gpu_picker), 32, 32);
@@ -513,6 +546,7 @@ create_sys_view (GsmApplication *app,
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (gpu_picker), GTK_WIDGET (label), GTK_POS_LEFT, 1, 2);
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_gpu), GTK_WIDGET (label), GTK_POS_BOTTOM, 1, 1);
     gtk_widget_set_hexpand (GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_gpu), TRUE);
+    hide_when_missing (gpu_picker, label, load_graph_get_labels (temp_graph)->temp_gpu, HWMON_SENSOR_GPU);
 
     GsmColorButton *disk_picker = load_graph_get_temp_disk_color_picker (temp_graph);
     gtk_widget_set_size_request (GTK_WIDGET (disk_picker), 32, 32);
@@ -525,8 +559,36 @@ create_sys_view (GsmApplication *app,
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (disk_picker), GTK_WIDGET (label), GTK_POS_LEFT, 1, 2);
     gtk_grid_attach_next_to (ttable, GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_disk), GTK_WIDGET (label), GTK_POS_BOTTOM, 1, 1);
     gtk_widget_set_hexpand (GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_disk), TRUE);
+    hide_when_missing (disk_picker, label, load_graph_get_labels (temp_graph)->temp_disk, HWMON_SENSOR_DISK);
 
-    /* hide the whole section when no sensor provides data (checked after first update via labels visibility) */
+    GsmColorButton *ram_picker = load_graph_get_temp_ram_color_picker (temp_graph);
+    gtk_widget_set_size_request (GTK_WIDGET (ram_picker), 32, 32);
+    g_signal_connect (G_OBJECT (ram_picker), "color-set", G_CALLBACK (cb_temp_ram_color_changed), app);
+    gtk_widget_set_halign (GTK_WIDGET (ram_picker), GTK_ALIGN_END);
+    title_text = g_strdup_printf (title_template, _("RAM Temperature"));
+    gsm_color_button_set_title (ram_picker, title_text);
+    g_free (title_text);
+    label = GTK_LABEL (gtk_builder_get_object (builder, "temp_ram_legend_label"));
+    gtk_grid_attach_next_to (ttable, GTK_WIDGET (ram_picker), GTK_WIDGET (label), GTK_POS_LEFT, 1, 2);
+    gtk_grid_attach_next_to (ttable, GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_ram), GTK_WIDGET (label), GTK_POS_BOTTOM, 1, 1);
+    gtk_widget_set_hexpand (GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_ram), TRUE);
+    hide_when_missing (ram_picker, label, load_graph_get_labels (temp_graph)->temp_ram, HWMON_SENSOR_MEMORY);
+
+    GsmColorButton *net_picker = load_graph_get_temp_net_color_picker (temp_graph);
+    gtk_widget_set_size_request (GTK_WIDGET (net_picker), 32, 32);
+    g_signal_connect (G_OBJECT (net_picker), "color-set", G_CALLBACK (cb_temp_net_color_changed), app);
+    gtk_widget_set_halign (GTK_WIDGET (net_picker), GTK_ALIGN_END);
+    title_text = g_strdup_printf (title_template, _("Wi-Fi Temperature"));
+    gsm_color_button_set_title (net_picker, title_text);
+    g_free (title_text);
+    label = GTK_LABEL (gtk_builder_get_object (builder, "temp_net_legend_label"));
+    gtk_grid_attach_next_to (ttable, GTK_WIDGET (net_picker), GTK_WIDGET (label), GTK_POS_LEFT, 1, 2);
+    gtk_grid_attach_next_to (ttable, GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_net), GTK_WIDGET (label), GTK_POS_BOTTOM, 1, 1);
+    gtk_widget_set_hexpand (GTK_WIDGET (load_graph_get_labels (temp_graph)->temp_net), TRUE);
+    hide_when_missing (net_picker, label, load_graph_get_labels (temp_graph)->temp_net, HWMON_SENSOR_NETWORK);
+
+    /* Hide controllers/legend entries for sensors that do not exist.
+       The graph update then also keeps missing series disabled and empty. */
     app->temp_graph = temp_graph;
   }
 

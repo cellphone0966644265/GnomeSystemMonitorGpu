@@ -42,6 +42,11 @@ struct ProcConfig
     show_gpu_vram (true),
     show_gpu_shared (true),
     show_gpu_frequency (true),
+    show_temp_cpu (true),
+    show_temp_gpu (true),
+    show_temp_disk (true),
+    show_temp_ram (true),
+    show_temp_net (true),
     draw_stacked (false),
     draw_smooth (true),
     resources_memory_in_iec (true),
@@ -64,6 +69,8 @@ struct ProcConfig
   GdkRGBA temp_cpu_color;
   GdkRGBA temp_gpu_color;
   GdkRGBA temp_disk_color;
+  GdkRGBA temp_ram_color;
+  GdkRGBA temp_net_color;
   GdkRGBA net_in_color;
   GdkRGBA net_out_color;
   GdkRGBA disk_read_color;
@@ -80,6 +87,8 @@ struct ProcConfig
   bool show_temp_cpu;
   bool show_temp_gpu;
   bool show_temp_disk;
+  bool show_temp_ram;
+  bool show_temp_net;
   bool draw_stacked;
   bool draw_smooth;
   bool resources_memory_in_iec;

@@ -434,6 +434,10 @@ load_graph_draw (GtkDrawingArea* area,
             continue;
           if (j == 2 && !GsmApplication::get ().config.show_temp_disk)
             continue;
+          if (j == 3 && !GsmApplication::get ().config.show_temp_ram)
+            continue;
+          if (j == 4 && !GsmApplication::get ().config.show_temp_net)
+            continue;
         }
 
       /* Set the color of the currently drawn graph */
@@ -963,17 +967,12 @@ get_temp (LoadGraph *graph)
      only manage the value label + data line. Visibility follows both sensor
      availability and the show/toggle setting. */
   auto set_temp = [&](int idx, GtkLabel* label, GsmColorButton* picker, bool visible, bool has_sensor, gdouble val) {
+    bool active = visible && has_sensor;
     if (picker) {
-      gtk_widget_set_sensitive (GTK_WIDGET (picker), visible && has_sensor);
-      gsm_color_button_set_fraction (GSM_COLOR_BUTTON (picker), (visible && has_sensor) ? (val / 100.0) : 0.0);
+      gtk_widget_set_sensitive (GTK_WIDGET (picker), active);
+      gsm_color_button_set_fraction (GSM_COLOR_BUTTON (picker), active ? (val / 100.0) : 0.0);
     }
-    if (!visible) {
-      graph->data[0][idx] = -1.0f;
-      gtk_label_set_text (label, "");
-      gtk_widget_set_visible (GTK_WIDGET (label), FALSE);
-      return;
-    }
-    if (has_sensor) {
+    if (active) {
       has_any = TRUE;
       graph->data[0][idx] = (float)CLAMP(val / 100.0, 0.0, 1.0);
       char *text = g_strdup_printf ("%.0f°C", val);
@@ -982,7 +981,7 @@ get_temp (LoadGraph *graph)
       g_free (text);
     } else {
       graph->data[0][idx] = -1.0f;
-      gtk_label_set_text (label, _("N/A"));
+      gtk_label_set_text (label, has_sensor ? "" : _("N/A"));
       gtk_widget_set_visible (GTK_WIDGET (label), FALSE);
     }
   };
@@ -990,6 +989,8 @@ get_temp (LoadGraph *graph)
   bool show_cpu = GsmApplication::get ().config.show_temp_cpu;
   bool show_gpu = GsmApplication::get ().config.show_temp_gpu;
   bool show_disk = GsmApplication::get ().config.show_temp_disk;
+  bool show_ram = GsmApplication::get ().config.show_temp_ram;
+  bool show_net = GsmApplication::get ().config.show_temp_net;
 
   gboolean ok_cpu = hwmon_read_temperature (HWMON_SENSOR_CPU, &t);
   graph->temp.has_cpu = ok_cpu;
@@ -1005,8 +1006,19 @@ get_temp (LoadGraph *graph)
   graph->temp.has_disk = ok_disk;
   set_temp (2, graph->labels.temp_disk, graph->temp_disk_color_picker, show_disk, ok_disk, td);
 
+  gdouble tr = t;
+  gboolean ok_ram = hwmon_read_temperature (HWMON_SENSOR_MEMORY, &tr);
+  graph->temp.has_ram = ok_ram;
+  set_temp (3, graph->labels.temp_ram, graph->temp_ram_color_picker, show_ram, ok_ram, tr);
+
+  gdouble tn = t;
+  gboolean ok_net = hwmon_read_temperature (HWMON_SENSOR_NETWORK, &tn);
+  graph->temp.has_net = ok_net;
+  set_temp (4, graph->labels.temp_net, graph->temp_net_color_picker, show_net, ok_net, tn);
+
   if (!has_any) {
-    graph->data[0][0] = graph->data[0][1] = graph->data[0][2] = -1.0f;
+    for (guint i = 0; i < graph->n; ++i)
+      graph->data[0][i] = -1.0f;
   }
 }
 
@@ -1177,6 +1189,8 @@ LoadGraph::LoadGraph(guint type)
   temp_cpu_color_picker (NULL),
   temp_gpu_color_picker (NULL),
   temp_disk_color_picker (NULL),
+  temp_ram_color_picker (NULL),
+  temp_net_color_picker (NULL),
   font_settings (Gio::Settings::create (FONT_SETTINGS_SCHEMA)),
   cpu (),
   net (),
@@ -1235,10 +1249,12 @@ LoadGraph::LoadGraph(guint type)
         break;
 
       case LOAD_GRAPH_TEMP:
-        n = 3;
+        n = 5;
         labels.temp_cpu = init_tnum_label (6, GTK_ALIGN_START);
         labels.temp_gpu = init_tnum_label (6, GTK_ALIGN_START);
         labels.temp_disk = init_tnum_label (6, GTK_ALIGN_START);
+        labels.temp_ram = init_tnum_label (6, GTK_ALIGN_START);
+        labels.temp_net = init_tnum_label (6, GTK_ALIGN_START);
         break;
     }
 
@@ -1298,9 +1314,13 @@ LoadGraph::LoadGraph(guint type)
         colors[0] = GsmApplication::get ().config.temp_cpu_color;
         colors[1] = GsmApplication::get ().config.temp_gpu_color;
         colors[2] = GsmApplication::get ().config.temp_disk_color;
+        colors[3] = GsmApplication::get ().config.temp_ram_color;
+        colors[4] = GsmApplication::get ().config.temp_net_color;
         temp_cpu_color_picker = gsm_color_button_new (&colors[0], GSMCP_TYPE_PIE);
         temp_gpu_color_picker = gsm_color_button_new (&colors[1], GSMCP_TYPE_PIE);
         temp_disk_color_picker = gsm_color_button_new (&colors[2], GSMCP_TYPE_PIE);
+        temp_ram_color_picker = gsm_color_button_new (&colors[3], GSMCP_TYPE_PIE);
+        temp_net_color_picker = gsm_color_button_new (&colors[4], GSMCP_TYPE_PIE);
         gsm_graph_set_max_value (disp, 100);
         break;
     }
@@ -1449,4 +1469,16 @@ GsmColorButton*
 load_graph_get_temp_disk_color_picker (LoadGraph *graph)
 {
   return graph->temp_disk_color_picker;
+}
+
+GsmColorButton*
+load_graph_get_temp_ram_color_picker (LoadGraph *graph)
+{
+  return graph->temp_ram_color_picker;
+}
+
+GsmColorButton*
+load_graph_get_temp_net_color_picker (LoadGraph *graph)
+{
+  return graph->temp_net_color_picker;
 }

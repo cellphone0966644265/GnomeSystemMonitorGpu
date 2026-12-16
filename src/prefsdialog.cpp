@@ -235,6 +235,16 @@ create_preferences_dialog (GsmApplication *app)
     g_settings_bind (app->settings->gobj (), GSM_SETTING_SHOW_TEMP_DISK,
                      show_temp_disk_switch, "active", G_SETTINGS_BIND_DEFAULT);
 
+  AdwSwitchRow *show_temp_ram_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "show_temp_ram_switch"));
+  if (show_temp_ram_switch)
+    g_settings_bind (app->settings->gobj (), GSM_SETTING_SHOW_TEMP_RAM,
+                     show_temp_ram_switch, "active", G_SETTINGS_BIND_DEFAULT);
+
+  AdwSwitchRow *show_temp_net_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "show_temp_net_switch"));
+  if (show_temp_net_switch)
+    g_settings_bind (app->settings->gobj (), GSM_SETTING_SHOW_TEMP_NET,
+                     show_temp_net_switch, "active", G_SETTINGS_BIND_DEFAULT);
+
   AdwSwitchRow *logarithmic_scale_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "logarithmic_scale_switch"));
 
   g_settings_bind (app->settings->gobj (), GSM_SETTING_LOGARITHMIC_SCALE,

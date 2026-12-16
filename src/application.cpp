@@ -285,6 +285,16 @@ cb_color_changed (Gio::Settings& settings,
       gdk_rgba_parse (&app->config.temp_disk_color, color.c_str ());
       if (app->temp_graph) { app->temp_graph->colors.at (2)=app->config.temp_disk_color; gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (app->temp_graph))); }
     }
+  else if (key == GSM_SETTING_TEMP_RAM_COLOR)
+    {
+      gdk_rgba_parse (&app->config.temp_ram_color, color.c_str ());
+      if (app->temp_graph) { app->temp_graph->colors.at (3)=app->config.temp_ram_color; gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (app->temp_graph))); }
+    }
+  else if (key == GSM_SETTING_TEMP_NET_COLOR)
+    {
+      gdk_rgba_parse (&app->config.temp_net_color, color.c_str ());
+      if (app->temp_graph) { app->temp_graph->colors.at (4)=app->config.temp_net_color; gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (app->temp_graph))); }
+    }
 }
 
 void
@@ -313,6 +323,8 @@ GsmApplication::load_settings ()
   config.show_temp_cpu = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_CPU);
   config.show_temp_gpu = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_GPU);
   config.show_temp_disk = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_DISK);
+  config.show_temp_ram = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_RAM);
+  config.show_temp_net = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_NET);
   this->settings->signal_changed (GSM_SETTING_LOGARITHMIC_SCALE).connect ([this](const Glib::ustring&key) {
     cb_logarithmic_scale_changed (*this->settings.operator-> (), key, this);
   });
@@ -408,12 +420,18 @@ GsmApplication::load_settings ()
   auto temp_disk_color = this->settings->get_string (GSM_SETTING_TEMP_DISK_COLOR);
   gdk_rgba_parse (&config.temp_disk_color, temp_disk_color.empty () ? "#f6d32d" : temp_disk_color.c_str ());
 
+  auto temp_ram_color = this->settings->get_string (GSM_SETTING_TEMP_RAM_COLOR);
+  gdk_rgba_parse (&config.temp_ram_color, temp_ram_color.empty () ? "#33d17a" : temp_ram_color.c_str ());
+
+  auto temp_net_color = this->settings->get_string (GSM_SETTING_TEMP_NET_COLOR);
+  gdk_rgba_parse (&config.temp_net_color, temp_net_color.empty () ? "#9141ac" : temp_net_color.c_str ());
+
 
 auto cbcc = [this](const Glib::ustring&key) {
                 cb_color_changed (*this->settings.operator-> (), key, this);
               };
 
-  for (auto k : { GSM_SETTING_CPU_COLORS, GSM_SETTING_MEM_COLOR, GSM_SETTING_SWAP_COLOR, GSM_SETTING_NET_IN_COLOR, GSM_SETTING_NET_OUT_COLOR, GSM_SETTING_DISK_READ_COLOR, GSM_SETTING_DISK_WRITE_COLOR, GSM_SETTING_GPU_VRAM_COLOR, GSM_SETTING_GPU_SHARED_COLOR, GSM_SETTING_GPU_FREQUENCY_COLOR, GSM_SETTING_TEMP_CPU_COLOR, GSM_SETTING_TEMP_GPU_COLOR, GSM_SETTING_TEMP_DISK_COLOR })
+  for (auto k : { GSM_SETTING_CPU_COLORS, GSM_SETTING_MEM_COLOR, GSM_SETTING_SWAP_COLOR, GSM_SETTING_NET_IN_COLOR, GSM_SETTING_NET_OUT_COLOR, GSM_SETTING_DISK_READ_COLOR, GSM_SETTING_DISK_WRITE_COLOR, GSM_SETTING_GPU_VRAM_COLOR, GSM_SETTING_GPU_SHARED_COLOR, GSM_SETTING_GPU_FREQUENCY_COLOR, GSM_SETTING_TEMP_CPU_COLOR, GSM_SETTING_TEMP_GPU_COLOR, GSM_SETTING_TEMP_DISK_COLOR, GSM_SETTING_TEMP_RAM_COLOR, GSM_SETTING_TEMP_NET_COLOR })
     this->settings->signal_changed (k).connect (cbcc);
 
   this->settings->signal_changed (GSM_SETTING_SHOW_GPU_VRAM).connect ([this](const Glib::ustring&) {
@@ -450,6 +468,14 @@ auto cbcc = [this](const Glib::ustring&key) {
   });
   this->settings->signal_changed (GSM_SETTING_SHOW_TEMP_DISK).connect ([this](const Glib::ustring&) {
     GsmApplication::get ().config.show_temp_disk = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_DISK);
+    if (this->temp_graph) { load_graph_reset (this->temp_graph); gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (this->temp_graph))); }
+  });
+  this->settings->signal_changed (GSM_SETTING_SHOW_TEMP_RAM).connect ([this](const Glib::ustring&) {
+    GsmApplication::get ().config.show_temp_ram = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_RAM);
+    if (this->temp_graph) { load_graph_reset (this->temp_graph); gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (this->temp_graph))); }
+  });
+  this->settings->signal_changed (GSM_SETTING_SHOW_TEMP_NET).connect ([this](const Glib::ustring&) {
+    GsmApplication::get ().config.show_temp_net = this->settings->get_boolean (GSM_SETTING_SHOW_TEMP_NET);
     if (this->temp_graph) { load_graph_reset (this->temp_graph); gtk_widget_queue_draw (GTK_WIDGET (load_graph_get_widget (this->temp_graph))); }
   });
 }

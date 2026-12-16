@@ -46,6 +46,8 @@ struct LoadGraphLabels
   GtkLabel *temp_cpu;
   GtkLabel *temp_gpu;
   GtkLabel *temp_disk;
+  GtkLabel *temp_ram;
+  GtkLabel *temp_net;
 };
 
 struct LoadGraph
@@ -88,6 +90,8 @@ struct LoadGraph
   GsmColorButton *temp_cpu_color_picker;
   GsmColorButton *temp_gpu_color_picker;
   GsmColorButton *temp_disk_color_picker;
+  GsmColorButton *temp_ram_color_picker;
+  GsmColorButton *temp_net_color_picker;
 
   Glib::RefPtr<Gio::Settings> font_settings;
 
@@ -125,6 +129,8 @@ struct LoadGraph
     bool has_cpu = false;
     bool has_gpu = false;
     bool has_disk = false;
+    bool has_ram = false;
+    bool has_net = false;
   } temp;
 };
 
@@ -185,5 +191,11 @@ load_graph_get_temp_gpu_color_picker (LoadGraph *g) G_GNUC_CONST;
 
 GsmColorButton*
 load_graph_get_temp_disk_color_picker (LoadGraph *g) G_GNUC_CONST;
+
+GsmColorButton*
+load_graph_get_temp_ram_color_picker (LoadGraph *g) G_GNUC_CONST;
+
+GsmColorButton*
+load_graph_get_temp_net_color_picker (LoadGraph *g) G_GNUC_CONST;
 
 #endif /* _GSM_LOAD_GRAPH_H_ */

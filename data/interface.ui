@@ -321,66 +321,7 @@
                             </child>
                           </object>
                         </child>
-                        <child>
-                          <object class="GtkExpander" id="temp_expander">
-                            <property name="vexpand">True</property>
-                            <property name="expanded">True</property>
-                            <child>
-                              <object class="GtkBox" id="temp_graph_box">
-                                <property name="hexpand">True</property>
-                                <property name="vexpand">True</property>
-                                <property name="orientation">vertical</property>
-                                <property name="spacing">6</property>
-                                <property name="margin-top">6</property>
-                                <child>
-                                  <object class="GtkGrid" id="temp_table">
-                                    <property name="margin-start">54</property>
-                                    <property name="margin-end">12</property>
-                                    <property name="hexpand">True</property>
-                                    <property name="column-spacing">6</property>
-                                    <property name="row-homogeneous">True</property>
-                                    <child>
-                                      <object class="GtkLabel" id="temp_cpu_legend_label">
-                                        <property name="hexpand">True</property>
-                                        <property name="halign">start</property>
-                                        <property name="label" translatable="yes">CPU</property>
-                                        <layout><property name="column">1</property><property name="row">0</property></layout>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkLabel" id="temp_gpu_legend_label">
-                                        <property name="hexpand">True</property>
-                                        <property name="halign">start</property>
-                                        <property name="label" translatable="yes">GPU</property>
-                                        <layout><property name="column">3</property><property name="row">0</property></layout>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkLabel" id="temp_disk_legend_label">
-                                        <property name="hexpand">True</property>
-                                        <property name="halign">start</property>
-                                        <property name="label" translatable="yes">Disk</property>
-                                        <layout><property name="column">5</property><property name="row">0</property></layout>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
-                            <child type="label">
-                              <object class="GtkBox" id="temp_header">
-                                <property name="margin-start">6</property>
-                                <child>
-                                  <object class="GtkLabel" id="temp_label">
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">Temperature</property>
-                                    <attributes><attribute name="weight" value="bold"/></attributes>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                        </child>
+                        
                         <child>
                           <object class="GtkExpander" id="disk_expander">
                             <property name="vexpand">True</property>
@@ -454,6 +395,82 @@
                                     <attributes>
                                       <attribute name="weight" value="bold"/>
                                     </attributes>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkExpander" id="temp_expander">
+                            <property name="vexpand">True</property>
+                            <property name="expanded">True</property>
+                            <child>
+                              <object class="GtkBox" id="temp_graph_box">
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">True</property>
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">6</property>
+                                <property name="margin-top">6</property>
+                                <child>
+                                  <object class="GtkGrid" id="temp_table">
+                                    <property name="margin-start">54</property>
+                                    <property name="margin-end">12</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="column-spacing">6</property>
+                                    <property name="row-homogeneous">True</property>
+                                    <child>
+                                      <object class="GtkLabel" id="temp_cpu_legend_label">
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="label" translatable="yes">CPU</property>
+                                        <layout><property name="column">1</property><property name="row">0</property></layout>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="temp_gpu_legend_label">
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="label" translatable="yes">GPU</property>
+                                        <layout><property name="column">3</property><property name="row">0</property></layout>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="temp_disk_legend_label">
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="label" translatable="yes">Disk</property>
+                                        <layout><property name="column">5</property><property name="row">0</property></layout>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="temp_ram_legend_label">
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="label" translatable="yes">RAM</property>
+                                        <layout><property name="column">7</property><property name="row">0</property></layout>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="temp_net_legend_label">
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="label" translatable="yes">Wi-Fi</property>
+                                        <layout><property name="column">9</property><property name="row">0</property></layout>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child type="label">
+                              <object class="GtkBox" id="temp_header">
+                                <property name="margin-start">6</property>
+                                <child>
+                                  <object class="GtkLabel" id="temp_label">
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">Temperature</property>
+                                    <attributes><attribute name="weight" value="bold"/></attributes>
                                   </object>
                                 </child>
                               </object>

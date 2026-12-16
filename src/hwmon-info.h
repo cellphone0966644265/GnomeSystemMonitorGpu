@@ -18,4 +18,7 @@ typedef enum
 gboolean hwmon_read_temperature (HwmonSensor sensor,
                                  gdouble    *celsius);
 
+/* Returns TRUE when the requested sensor exists and has a plausible reading. */
+gboolean hwmon_sensor_available (HwmonSensor sensor);
+
 #endif /* _GSM_HWMON_INFO_H_ */
