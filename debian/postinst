@@ -1,0 +1,54 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+    fi
+    if command -v gtk4-update-icon-cache >/dev/null 2>&1; then
+        gtk4-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+    fi
+    if command -v appstreamcli >/dev/null 2>&1; then
+        appstreamcli refresh-cache --force >/dev/null 2>&1 || appstreamcli refresh --force >/dev/null 2>&1 || true
+    fi
+    if command -v glib-compile-schemas >/dev/null 2>&1; then
+        glib-compile-schemas /usr/share/glib-2.0/schemas || true
+    fi
+
+    # Ensure the GPU variant appears in the GNOME Shell "System" app folder
+    # (otherwise it may show as a loose app and be hidden from App Grid when pinned to Dash).
+    if command -v python3 >/dev/null 2>&1 && command -v dconf >/dev/null 2>&1; then
+        for uhome in /home/*; do
+            [ -d "$uhome" ] || continue
+            u=$(basename "$uhome")
+            uid=$(id -u "$u" 2>/dev/null) || continue
+            bus="/run/user/$uid/bus"
+            [ -S "$bus" ] || continue
+            sudo -u "$u" env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" XDG_RUNTIME_DIR="/run/user/$uid" python3 - <<'PY2' || true
+import ast, subprocess
+path='/org/gnome/desktop/app-folders/folders/System/'
+schema='org.gnome.desktop.app-folders.folder'
+key='apps'
+desktop='org.gnome.SystemMonitorGpu.desktop'
+try:
+    cur=subprocess.check_output(['gsettings','get', f'{schema}:{path}', key], text=True).strip()
+    if desktop in cur:
+        raise SystemExit(0)
+    # append safely
+    if cur.startswith('[') and cur.endswith(']'):
+        inner=cur[1:-1].strip()
+        new = '[' + (inner + ', ' if inner else '') + "'" + desktop + "']"
+        subprocess.check_call(['gsettings','set', f'{schema}:{path}', key, new])
+except Exception:
+    pass
+PY2
+        done
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

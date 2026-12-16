@@ -1,0 +1,38 @@
+Source: gnome-system-monitor-gpu
+Section: gnome
+Priority: optional
+Maintainer: Debian GNOME Maintainers <pkg-gnome-maintainers@lists.alioth.debian.org>
+Uploaders: Amin Bandali <bandali@ubuntu.com>, Iain Lane <laney@debian.org>, Jeremy Bícha <jbicha@ubuntu.com>, Tim Lunn <tim@feathertop.org>
+Build-Depends: appstream <!nocheck>,
+               debhelper-compat (= 13),
+               desktop-file-utils <!nocheck>,
+               dh-sequence-gnome,
+               docbook-to-man,
+               gsettings-desktop-schemas-dev,
+               itstool,
+               libadwaita-1-dev (>= 1.6~beta),
+               libcatch2-dev,
+               libglib2.0-dev,
+               libgtk-4-dev (>= 4.12.0),
+               libgtkmm-4.0-dev,
+               libgtop2-dev (>= 2.41.2),
+               librsvg2-dev,
+               libsystemd-dev [linux-any],
+               libxml2-dev,
+               meson (>= 0.57.0),
+               pkgconf,
+               polkitd,
+Rules-Requires-Root: no
+Standards-Version: 4.7.0
+Vcs-Browser: https://github.com/cellphone0966644265/GnomeSystemMonitorGpu
+Vcs-Git: https://github.com/cellphone0966644265/GnomeSystemMonitorGpu.git
+Homepage: https://github.com/cellphone0966644265/GnomeSystemMonitorGpu
+
+Package: gnome-system-monitor-gpu
+Architecture: amd64
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Description: Process viewer and system resource monitor for GNOME (GPU version)
+ This package allows you to graphically view and manipulate the running
+ processes on your system.  It also provides an overview of available
+ resources such as CPU and memory, plus dedicated GPU monitoring.

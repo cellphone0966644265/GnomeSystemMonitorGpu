@@ -1,0 +1,21 @@
+# Build outputs / artifacts
+obj-*/
+builddir/
+build-verify/
+.pc/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/gnome-system-monitor-gpu/
+debian/gnome-system-monitor-gpu.1
+*.deb
+*.buildinfo
+*.changes
+*.dsc
+*.tar.xz
+*.tar.gz
+*.log
+*.gmo
+__pycache__/
+*.pyc
