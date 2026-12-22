@@ -84,12 +84,6 @@
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Memory and Swap</property>
             <child>
-              <object class="AdwSwitchRow" id="res_mem_in_iec_switch">
-                <property name="use-underline">True</property>
-                <property name="title" translatable="yes">Show Memory and Swap in IEC</property>
-              </object>
-            </child>
-            <child>
               <object class="AdwSwitchRow" id="logarithmic_scale_switch">
                 <property name="use-underline">True</property>
                 <property name="title" translatable="yes">Show Memory in Logarithmic Scale</property>
@@ -182,12 +176,6 @@
               <object class="AdwSwitchRow" id="solaris_switch">
                 <property name="use-underline">True</property>
                 <property name="title" translatable="yes">_Divide CPU Usage by CPU Count</property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwSwitchRow" id="proc_mem_in_iec_switch">
-                <property name="use-underline">True</property>
-                <property name="title" translatable="yes">Show Memory in IEC</property>
               </object>
             </child>
           </object>

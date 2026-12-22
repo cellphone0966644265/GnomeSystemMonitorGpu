@@ -15,8 +15,7 @@ const char*
 format_process_state (guint state);
 
 gchar*
-format_byte_size (guint64 size,
-                  bool    want_iec_format);
+format_byte_size (guint64 size);
 
 void
 procman_debug_real (const char *file,

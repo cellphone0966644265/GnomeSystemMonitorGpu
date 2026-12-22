@@ -37,7 +37,6 @@ struct ProcConfig
     frame_color (),
     num_cpus (0),
     solaris_mode (false),
-    process_memory_in_iec (true),
     logarithmic_scale (false),
     show_gpu_vram (true),
     show_gpu_shared (true),
@@ -49,7 +48,6 @@ struct ProcConfig
     show_temp_net (true),
     draw_stacked (false),
     draw_smooth (true),
-    resources_memory_in_iec (true),
     network_in_bits (false),
     network_total_in_bits (false)
   {
@@ -79,7 +77,6 @@ struct ProcConfig
   GdkRGBA frame_color;
   gint num_cpus;
   bool solaris_mode;
-  bool process_memory_in_iec;
   bool logarithmic_scale;
   bool show_gpu_vram;
   bool show_gpu_shared;
@@ -91,7 +88,6 @@ struct ProcConfig
   bool show_temp_net;
   bool draw_stacked;
   bool draw_smooth;
-  bool resources_memory_in_iec;
   bool network_in_bits;
   bool network_total_in_bits;
 };

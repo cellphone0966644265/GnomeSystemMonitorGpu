@@ -35,17 +35,6 @@ cb_solaris_mode_changed (Gio::Settings& settings,
 }
 
 static void
-cb_process_memory_in_iec_changed (Gio::Settings& settings,
-                                  Glib::ustring  key,
-                                  GsmApplication*app)
-{
-  app->config.process_memory_in_iec = settings.get_boolean (key);
-  app->cpu_graph->clear_background ();
-  if (app->timeout)
-    proctable_update (app);
-}
-
-static void
 cb_logarithmic_scale_changed (Gio::Settings& settings,
                               Glib::ustring  key,
                               GsmApplication*app)
@@ -75,17 +64,6 @@ cb_draw_smooth_changed (Gio::Settings& settings,
   app->mem_graph->clear_background ();
   app->net_graph->clear_background ();
   app->disk_graph->clear_background ();
-}
-
-static void
-cb_resources_memory_in_iec_changed (Gio::Settings& settings,
-                                    Glib::ustring  key,
-                                    GsmApplication*app)
-{
-  app->config.resources_memory_in_iec = settings.get_boolean (key);
-  app->cpu_graph->clear_background ();
-  if (app->timeout)
-    proctable_update (app);
 }
 
 static void
@@ -311,11 +289,6 @@ GsmApplication::load_settings ()
     cb_solaris_mode_changed (*this->settings.operator-> (), key, this);
   });
 
-  config.process_memory_in_iec = this->settings->get_boolean (GSM_SETTING_PROCESS_MEMORY_IN_IEC);
-  this->settings->signal_changed (GSM_SETTING_PROCESS_MEMORY_IN_IEC).connect ([this](const Glib::ustring&key) {
-    cb_process_memory_in_iec_changed (*this->settings.operator-> (), key, this);
-  });
-
   config.logarithmic_scale = this->settings->get_boolean (GSM_SETTING_LOGARITHMIC_SCALE);
   config.show_gpu_vram = this->settings->get_boolean (GSM_SETTING_SHOW_GPU_VRAM);
   config.show_gpu_shared = this->settings->get_boolean (GSM_SETTING_SHOW_GPU_SHARED);
@@ -337,11 +310,6 @@ GsmApplication::load_settings ()
   config.draw_smooth = this->settings->get_boolean (GSM_SETTING_DRAW_SMOOTH);
   this->settings->signal_changed (GSM_SETTING_DRAW_SMOOTH).connect ([this](const Glib::ustring&key) {
     cb_draw_smooth_changed (*this->settings.operator-> (), key, this);
-  });
-
-  config.resources_memory_in_iec = this->settings->get_boolean (GSM_SETTING_RESOURCES_MEMORY_IN_IEC);
-  this->settings->signal_changed (GSM_SETTING_RESOURCES_MEMORY_IN_IEC).connect ([this](const Glib::ustring&key) {
-    cb_resources_memory_in_iec_changed (*this->settings.operator-> (), key, this);
   });
 
   config.network_in_bits = this->settings->get_boolean (GSM_SETTING_NETWORK_IN_BITS);

@@ -101,8 +101,8 @@ procman::format_duration_for_display (unsigned centiseconds)
  * @size:
  *
  * Formats the file size passed in @bytes in a way that is easy for
- * the user to read. Gives the size in bytes, kibibytes, mebibytes or
- * gibibytes, choosing whatever is appropriate.
+ * the user to read. Gives the size in bytes, kilobytes, megabytes or
+ * gigabytes, choosing whatever is appropriate.
  *
  * Returns: a newly allocated string with the size ready to be shown.
  **/
@@ -150,10 +150,8 @@ procman::get_nice_level_with_priority (gint nice)
 }
 
 gchar*
-format_byte_size (guint64 size,
-                  bool    want_iec_format)
+format_byte_size (guint64 size)
 {
-  (void) want_iec_format;
   return g_format_size_full (size, G_FORMAT_SIZE_DEFAULT);
 }
 
@@ -494,7 +492,7 @@ size_na_cell_data_func (GtkTreeViewColumn *,
     }
   else
     {
-      char *str = format_byte_size (size, GsmApplication::get ().config.process_memory_in_iec);
+      char *str = format_byte_size (size);
       g_object_set (renderer,
                     "text", str,
                     NULL);
@@ -737,7 +735,7 @@ format_rate (guint64 rate,
              bool    want_bits)
 {
   char*bytes = procman::format_size (rate, want_bits);
-  // xgettext: rate, 10MiB/s or 10Mbit/s
+  // xgettext: rate, 10MB/s or 10Mbit/s
   std::string formatted_rate (make_string (g_strdup_printf (_("%s/s"), bytes)));
 
   g_free (bytes);

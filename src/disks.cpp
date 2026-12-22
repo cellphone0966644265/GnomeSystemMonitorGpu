@@ -464,7 +464,7 @@ static char *
 format_size (gpointer,
              guint64 size)
 {
-  return g_format_size (size);
+  return g_format_size_full (size, G_FORMAT_SIZE_DEFAULT);
 }
 
 static char*

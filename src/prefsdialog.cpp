@@ -199,12 +199,6 @@ create_preferences_dialog (GsmApplication *app)
                    solaris_switch, "active",
                    G_SETTINGS_BIND_DEFAULT);
 
-  AdwSwitchRow *proc_mem_in_iec_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "proc_mem_in_iec_switch"));
-
-  g_settings_bind (app->settings->gobj (), GSM_SETTING_PROCESS_MEMORY_IN_IEC,
-                   proc_mem_in_iec_switch, "active",
-                   G_SETTINGS_BIND_DEFAULT);
-
   AdwSwitchRow *show_gpu_vram_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "show_gpu_vram_switch"));
   if (show_gpu_vram_switch)
     g_settings_bind (app->settings->gobj (), GSM_SETTING_SHOW_GPU_VRAM,
@@ -261,12 +255,6 @@ create_preferences_dialog (GsmApplication *app)
 
   g_settings_bind (app->settings->gobj (), GSM_SETTING_DRAW_SMOOTH,
                    draw_smooth_switch, "active",
-                   G_SETTINGS_BIND_DEFAULT);
-
-  AdwSwitchRow *res_mem_in_iec_switch = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "res_mem_in_iec_switch"));
-
-  g_settings_bind (app->settings->gobj (), GSM_SETTING_RESOURCES_MEMORY_IN_IEC,
-                   res_mem_in_iec_switch, "active",
                    G_SETTINGS_BIND_DEFAULT);
 
   create_field_page (builder, GTK_TREE_VIEW (app->tree), GSM_SETTINGS_CHILD_PROCESSES);

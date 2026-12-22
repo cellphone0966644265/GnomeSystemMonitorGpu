@@ -573,21 +573,21 @@ set_memory_label_and_picker (GtkLabel       *label,
   char *text;
   char *tmp_text;
 
-  used_text = format_byte_size (used, GsmApplication::get ().config.resources_memory_in_iec);
-  cached_text = format_byte_size (cached, GsmApplication::get ().config.resources_memory_in_iec);
-  total_text = format_byte_size (total, GsmApplication::get ().config.resources_memory_in_iec);
+  used_text = format_byte_size (used);
+  cached_text = format_byte_size (cached);
+  total_text = format_byte_size (total);
   if (total == 0)
     {
       text = g_strdup (_("not available"));
     }
   else
     {
-      // xgettext: "540MiB (53 %) of 1.0 GiB" or "540MB (53 %) of 1.0 GB"
+      // xgettext: "540MB (53 %) of 1.0 GB"
       text = g_strdup_printf (_("%s (%.1f%%) of %s"), used_text, 100.0 * percent, total_text);
 
       if (cached != 0)
         {
-          // xgettext: Used cache string, e.g.: "Cache 2.4GiB" or "Cache 2.4GB"
+          // xgettext: Used cache string, e.g.: "Cache 2.4GB"
           cached_label = g_strdup_printf (_("Cache %s"), cached_text);
           tmp_text = g_strdup_printf ("%s\n%s", text, cached_label);
           g_free (cached_label);
@@ -731,13 +731,13 @@ dynamic_scale (LoadGraph             *graph,
       // yes, it can overflow
       new_max = 1.1 * new_max;
       // make sure max is not 0 to avoid / 0
-      // default to 1 KiB
+      // default to 1024 bytes
       new_max = std::max (new_max, G_GUINT64_CONSTANT (1024));
 
       // decompose new_max = coef10 * 2**(base10 * 10)
       // where coef10 and base10 are integers and coef10 < 2**10
       //
-      // e.g: ceil(100.5 KiB) = 101 KiB = 101 * 2**(1 * 10)
+      // e.g: ceil(100.5 * 1024) = 101 * 1024 = 101 * 2**(1 * 10)
       //      where base10 = 1, coef10 = 101, pow2 = 16
 
       guint64 pow2 = std::floor (log2 (new_max));
@@ -936,15 +936,15 @@ set_gpu_label_and_picker (GtkLabel       *label,
   char *total_text;
   char *text;
 
-  used_text = format_byte_size (used, GsmApplication::get ().config.resources_memory_in_iec);
-  total_text = format_byte_size (total, GsmApplication::get ().config.resources_memory_in_iec);
+  used_text = format_byte_size (used);
+  total_text = format_byte_size (total);
   if (total == 0)
     {
       text = g_strdup (_("not available"));
     }
   else
     {
-      // xgettext: "540MiB (53 %) of 1.0 GiB" or "540MB (53 %) of 1.0 GB"
+      // xgettext: "540MB (53 %) of 1.0 GB"
       text = g_strdup_printf (_("%s (%.1f%%) of %s"), used_text, 100.0 * percent, total_text);
     }
 
