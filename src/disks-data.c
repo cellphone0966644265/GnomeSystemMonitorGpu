@@ -14,7 +14,7 @@ struct _DisksData
   guint64       free;
   guint64       available;
   guint64       used;
-  gint          percentage;
+  gdouble       percentage;
 };
 
 G_DEFINE_TYPE (DisksData, disks_data, G_TYPE_OBJECT)
@@ -44,7 +44,7 @@ disks_data_new (GdkPaintable *paintable,
                 guint64       free,
                 guint64       available,
                 guint64       used,
-                gint          percentage)
+                gdouble       percentage)
 {
   return g_object_new (DISKS_TYPE_DATA,
                        "paintable", paintable,
@@ -100,7 +100,7 @@ disks_data_get_property (GObject    *object,
       g_value_set_uint64 (value, self->used);
       break;
     case PROP_PERCENTAGE:
-      g_value_set_int (value, self->percentage);
+      g_value_set_double (value, self->percentage);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, pid, pspec);
@@ -142,7 +142,7 @@ disks_data_set_property (GObject      *object,
       self->used = g_value_get_uint64 (value);
       break;
     case PROP_PERCENTAGE:
-      self->percentage = g_value_get_int (value);
+      self->percentage = g_value_get_double (value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, pid, pspec);
@@ -215,11 +215,11 @@ disks_data_class_init (DisksDataClass *klass)
                          G_PARAM_READWRITE);
 
   properties [PROP_PERCENTAGE] =
-    g_param_spec_int ("percentage",
-                      "Percentage",
-                      "Disk percentage",
-                      0, G_MAXINT, 0,
-                      G_PARAM_READWRITE);
+    g_param_spec_double ("percentage",
+                         "Percentage",
+                         "Disk percentage",
+                         0.0, 100.0, 0.0,
+                         G_PARAM_READWRITE);
 
   g_object_class_install_properties (object_class, N_PROPS, properties);
 }

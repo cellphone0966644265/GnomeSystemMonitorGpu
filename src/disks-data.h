@@ -17,6 +17,6 @@ DisksData *disks_data_new (GdkPaintable *paintable,
                            guint64       free,
                            guint64       available,
                            guint64       used,
-                           gint          percentage);
+                           gdouble       percentage);
 
 G_END_DECLS

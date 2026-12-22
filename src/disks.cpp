@@ -1,5 +1,8 @@
 #include <config.h>
 
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gtk/gtk.h>
 #include <glibtop/mountlist.h>
@@ -118,32 +121,55 @@ cb_sort_changed (GtkSorter *,
   save_sort_state (column_view, GSM_SETTINGS_CHILD_DISKS);
 }
 
+static guint64
+get_block_device_size (const char *devname)
+{
+  struct stat st;
+  gchar *path;
+  gchar *contents = NULL;
+  guint64 sectors = 0;
+
+  if (!devname || stat (devname, &st) != 0 || !S_ISBLK (st.st_mode))
+    return 0;
+
+  path = g_strdup_printf ("/sys/dev/block/%u:%u/size",
+                          major (st.st_rdev), minor (st.st_rdev));
+
+  if (g_file_get_contents (path, &contents, NULL, NULL))
+    {
+      sectors = g_ascii_strtoull (contents, NULL, 10);
+      g_free (contents);
+    }
+
+  g_free (path);
+
+  return sectors * 512;
+}
+
 static void
 fsusage_stats (const glibtop_fsusage *buf,
+               guint64                device_size,
                guint64               *bused,
                guint64               *bfree,
                guint64               *bavail,
                guint64               *btotal,
-               gint                  *percentage)
+               gdouble               *percentage)
 {
-  guint64 total = buf->blocks * buf->block_size;
+  guint64 fs_total = buf->blocks * buf->block_size;
 
-  if (!total)
+  if (!fs_total)
     {
       /* not a real device */
       *btotal = *bfree = *bavail = *bused = 0ULL;
-      *percentage = 0;
+      *percentage = 0.0;
     }
   else
     {
-      int percent;
-      *btotal = total;
+      *btotal = device_size > 0 ? device_size : fs_total;
       *bfree = buf->bfree * buf->block_size;
       *bavail = buf->bavail * buf->block_size;
-      *bused = *btotal - *bfree;
-      /* percent = 100.0f * *bused / *btotal; */
-      percent = 100 * *bused / (*bused + *bavail);
-      *percentage = CLAMP (percent, 0, 100);
+      *bused = *btotal > *bfree ? *btotal - *bfree : 0ULL;
+      *percentage = CLAMP (100.0 * *bused / *btotal, 0.0, 100.0);
     }
 }
 
@@ -273,7 +299,7 @@ add_disk (GListModel               *model,
   GdkPaintable *icon;
   glibtop_fsusage usage;
   guint64 bused, bfree, bavail, btotal;
-  gint percentage;
+  gdouble percentage;
   guint position = 0;
 
   glibtop_get_fsusage (&usage, entry->mountdir);
@@ -285,7 +311,8 @@ add_disk (GListModel               *model,
       return;
     }
 
-  fsusage_stats (&usage, &bused, &bfree, &bavail, &btotal, &percentage);
+  fsusage_stats (&usage, get_block_device_size (entry->devname),
+                 &bused, &bfree, &bavail, &btotal, &percentage);
   icon = get_icon_for_device (entry->mountdir);
 
   DisksData *data;
@@ -464,14 +491,27 @@ static char *
 format_size (gpointer,
              guint64 size)
 {
-  return g_format_size_full (size, G_FORMAT_SIZE_DEFAULT);
+  static const char *units[] = { "B", "kB", "MB", "GB", "TB", "PB", "EB" };
+  gdouble value = (gdouble) size;
+  guint unit = 0;
+
+  if (size < 1000)
+    return g_strdup_printf ("%" G_GUINT64_FORMAT " %s", size, units[0]);
+
+  while (value >= 1000.0 && unit < G_N_ELEMENTS (units) - 1)
+    {
+      value /= 1000.0;
+      unit++;
+    }
+
+  return g_strdup_printf ("%.0f %s", value, units[unit]);
 }
 
 static char*
 format_percentage (gpointer,
-                   gint percentage)
+                   gdouble percentage)
 {
-  return g_strdup_printf ("%i%%", percentage);
+  return g_strdup_printf ("%.1f%%", percentage);
 }
 
 static void
