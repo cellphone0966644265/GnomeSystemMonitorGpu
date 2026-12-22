@@ -114,7 +114,7 @@ procman::format_size (guint64 size,
   if (want_bits)
     size *= 8;
 
-  const GFormatSizeFlags flags = (want_bits ? G_FORMAT_SIZE_BITS : G_FORMAT_SIZE_IEC_UNITS);
+  const GFormatSizeFlags flags = (want_bits ? G_FORMAT_SIZE_BITS : G_FORMAT_SIZE_DEFAULT);
 
   return g_format_size_full (size, flags);
 }
@@ -153,9 +153,8 @@ gchar*
 format_byte_size (guint64 size,
                   bool    want_iec_format)
 {
-  const GFormatSizeFlags flags = (want_iec_format ? G_FORMAT_SIZE_IEC_UNITS : G_FORMAT_SIZE_DEFAULT);
-
-  return g_format_size_full (size, flags);
+  (void) want_iec_format;
+  return g_format_size_full (size, G_FORMAT_SIZE_DEFAULT);
 }
 
 gboolean
@@ -425,7 +424,7 @@ size_cell_data_func (GtkTreeViewColumn *,
 
   g_value_unset (&value);
 
-  char *str = g_format_size_full (size, G_FORMAT_SIZE_IEC_UNITS);
+  char *str = g_format_size_full (size, G_FORMAT_SIZE_DEFAULT);
 
   g_object_set (renderer, "text", str, NULL);
   g_free (str);
