@@ -28,6 +28,22 @@ metainfo_file = i18n.merge_file(
   install_dir: join_paths(get_option('datadir'), 'metainfo'),
 )
 
+# Catalog copy for GNOME Software details lookup (local .deb, no distro repo catalog).
+# The "details" action searches components/component/... (swcatalog roots), while a
+# standalone metainfo file is exposed as a root component only. Providing a catalog
+# entry (with origin) makes keyword/desktop-id lookup work for the details action.
+custom_target('swcatalog',
+  input: metainfo_file,
+  output: '@0@.xml'.format(app_id),
+  command: [
+    'sh', '-c',
+    '''appstreamcli convert --format=xml "$1" "$2.tmp" && sed 's|<components version="1.0">|<components version="1.0" origin="gnome-system-monitor-gpu">|' "$2.tmp" > "$2" && rm -f "$2.tmp"''',
+    'sh', '@INPUT@', '@OUTPUT@'
+  ],
+  install: true,
+  install_dir: join_paths(get_option('datadir'), 'swcatalog', 'xml'),
+)
+
 i18n.merge_file(
   input : configure_file(
   configuration: dataconf,
