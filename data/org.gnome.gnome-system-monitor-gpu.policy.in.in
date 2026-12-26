@@ -5,7 +5,7 @@
 <policyconfig>
   <vendor>The GNOME Project</vendor>
   <vendor_url>http://www.gnome.org/</vendor_url>
-  <icon_name>org.gnome.SystemMonitorGpu</icon_name>
+  <icon_name>gnome-system-monitor</icon_name>
 
   <action id="org.gnome.gnome-system-monitor-gpu.kill">
     <description>Kill process</description>

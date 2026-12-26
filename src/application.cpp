@@ -627,7 +627,7 @@ GsmApplication::on_startup ()
                                               GTK_STYLE_PROVIDER (css_provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-  Gtk::Window::set_default_icon_name (APP_ID);
+  Gtk::Window::set_default_icon_name ("gnome-system-monitor");
 
   using SignalFunction = void (GsmApplication::*)(const Glib::VariantBase&);
   auto make_action = [&](const Glib::ustring& name, const SignalFunction function) {
